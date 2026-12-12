@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rugby-oefenprogram · Desember</title>
+<style>
+  :root{--bg:#0b1a12;--panel:#132a1e;--panel2:#1c3a2a;--text:#eefaf1;--muted:#a6c7b2;
+    --gold:#ffc857;--accent:#4ade80;--bad:#ff5d73;--blue:#4cc9f0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);font-size:18px;line-height:1.5;
+    background:radial-gradient(ellipse at top,#1f4a33 0%,var(--bg) 65%);min-height:100vh}
+  header{text-align:center;padding:24px 12px 8px;position:relative}
+  header h1{margin:0;font-size:2rem}
+  header p{margin:4px 0 0;color:var(--muted)}
+  .back{position:absolute;left:14px;top:14px;color:var(--muted);text-decoration:none}
+  main{max-width:1000px;margin:0 auto;padding:16px}
+  h2{color:var(--gold);margin:8px 0} h3{color:var(--accent);margin:6px 0}
+  .card{background:var(--panel);border-radius:16px;padding:16px 20px;margin:14px 0;border:1px solid #2c5a40}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .bl{color:var(--muted);font-size:.9rem}
+  .days{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;position:sticky;top:0;z-index:5;background:rgba(11,26,18,.92);backdrop-filter:blur(6px)}
+  .days button{border:0;border-radius:999px;padding:10px 14px;font-size:1rem;cursor:pointer;background:var(--panel2);color:var(--text)}
+  .days button.on{background:var(--gold);color:#1a1a1a;font-weight:bold}
+  .days button.today{box-shadow:0 0 0 3px var(--accent)}
+  .who{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .who button{border:0;border-radius:12px;padding:8px 16px;font-size:1rem;cursor:pointer;background:var(--panel2);color:var(--text)}
+  .who button.on{background:var(--accent);color:#08221a;font-weight:bold}
+  ul.chk{list-style:none;padding:0;margin:0}
+  ul.chk li{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:5px 0;border-radius:10px;background:var(--panel2);cursor:pointer;user-select:none}
+  ul.chk li .box{width:26px;height:26px;border-radius:7px;border:2px solid var(--muted);flex:none;display:flex;align-items:center;justify-content:center;font-weight:bold}
+  ul.chk li.done{opacity:.6;text-decoration:line-through}
+  ul.chk li.done .box{background:var(--accent);border-color:var(--accent);color:#08221a}
+  ul.chk li.run{border-left:5px solid var(--blue)}
+  ul.chk li.drink{border-left:5px solid var(--gold)}
+  .how{background:#2a2a18;border-left:5px solid var(--gold);padding:10px 14px;border-radius:10px;margin:10px 0}
+  .rest{text-align:center;padding:30px 10px}
+  .rest .big{font-size:4rem}
+  .bar{height:14px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:10px 0}
+  .bar div{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .3s}
+  .timer{text-align:center}
+  .timer .t{font-size:3.4rem;font-weight:bold;font-variant-numeric:tabular-nums;color:var(--gold)}
+  .btn{font-size:1rem;padding:10px 16px;border-radius:12px;border:0;cursor:pointer;background:var(--accent);color:#08221a;font-weight:bold;margin:4px}
+  .btn.alt{background:var(--panel2);color:var(--text)}
+  .sets{display:flex;gap:8px;justify-content:center;margin:8px 0}
+  .sets span{width:40px;height:40px;border-radius:50%;background:var(--panel2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:bold}
+  .sets span.done{background:var(--accent);color:#08221a}
+  .warn{background:#3a1e22;border-left:5px solid var(--bad);padding:10px 14px;border-radius:10px}
+  footer{text-align:center;color:var(--muted);font-size:.9rem;padding:20px}
+  input[type=date]{font-size:1rem;padding:6px 10px;border-radius:10px;border:0}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">⬅ Tuis</a>
+  <h1>🏉 Rugby-oefenprogram</h1>
+  <p>De Hoop · O/13 · Desember/Januarie-vakansie</p>
+</header>
+
+<main>
+  <div class="card">
+    <div class="who" id="who"><span class="bl" style="align-self:center">Wie oefen?</span></div>
+    <div class="warn" style="margin-top:12px"><b>Voor en na elke sessie:</b> draf 'n kort ent stadig en rek goed. Dit keer beserings.</div>
+  </div>
+</main>
+
+<nav class="days" id="days"></nav>
+
+<main>
+  <div id="dayBox"></div>
+
+  <div class="card">
+    <h2>💾 Stoor resultate</h2>
+    <p>Klaar vir vandag? Druk <b>Stoor</b>. Dit gaan na 'n Google Sheet.</p>
+    <p style="text-align:center"><button class="btn" id="saveBtn">💾 Stoor vandag se resultate</button></p>
+    <p class="bl" id="saveTxt" style="text-align:center"></p>
+    <h3>Geskiedenis</h3>
+    <div id="hist" class="bl">Laai...</div>
+  </div>
+
+  <div class="card">
+    <h2>⏱️ Rus-horlosie</h2>
+    <div class="timer">
+      <div class="t" id="tShow">0:00</div>
+      <button class="btn" onclick="startT(60)">1 min</button>
+      <button class="btn" onclick="startT(120)">2 min</button>
+      <button class="btn" onclick="startT(300)">5 min</button>
+      <button class="btn" onclick="startT(40)">40 s plank</button>
+      <button class="btn" onclick="startT(30)">30 s plank</button>
+      <button class="btn alt" onclick="stopT()">Stop</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📅 Elke dag ekstra</h2>
+    <p>Doen dit <b>elke dag</b>, saam met die dag se program.</p>
+    <p>Elke <b>4de dag</b> gaan die getal met <b>10</b> op. Begin datum: <input type="date" id="startDate"> · Vandag is dag <b id="dayNo">1</b> · Ekstra: <b id="extra">+0</b></p>
+    <ul class="chk" id="daily"></ul>
+  </div>
+
+  <div class="card">
+    <h2>📌 Belangrik</h2>
+    <ul>
+      <li>Volg die program deur die Desember/Januarie-vakansie.</li>
+      <li>Weet jy nie hoe 'n oefening werk nie? Soek dit op Google of YouTube.</li>
+      <li><b>Met gewig</b> = gebruik iets in die huis wat swaar is, bv. 'n bottel water.</li>
+      <li><b>Hidreer</b> = drink water en rus 1 minuut.</li>
+    </ul>
+  </div>
+</main>
+<footer>GOOD LUCK!!! WE BELIEVE IN YOU!!! 💪</footer>
+
+<script>
+const KIDS=['Nic','Josua'];
+// r = hardloop (run), w = water/rus
+const RUN={t:'🏃 Hardloop na die keël en terug, so vinnig as jy kan',k:'r'};
+const DRINK={t:'💧 Hidreer: drink water en rus 1 minuut',k:'w'};
+const DAYS=[
+ {n:'Maandag',title:'Bene en fiksheid',how:'Doen Oefening 1. Rus 2 min. Doen Oefening 2. Rus 5 min. Herhaal.',sets:2,
+  parts:[['Oefening 1',['15 jump squats','15 squats','24 walking lunges (12 per been)','24 knee ups (12 per been)']],
+         ['Oefening 2',['15 X-jumps','10 burpees','15 squats met gewig']]]},
+ {n:'Dinsdag',title:'Liggaam-sirkel',how:'Sit 2 keëls 20 m uitmekaar. Doen alles 4 keer. Rus 5 min tussen elke stel.',sets:4,
+  parts:[['Sirkel',[RUN,'10 push ups',RUN,'10 burpees',RUN,'10 mountain climbers',RUN,'10 crunches',RUN]]]},
+ {n:'Woensdag',rest:true},
+ {n:'Donderdag',title:'Arms en maag',how:'Doen Oefening 1. Rus 2 min. Doen Oefening 2. Rus 5 min. Herhaal.',sets:2,
+  parts:[['Oefening 1',['15 push ups','15 squats met gewig en druk (press)','15 tricep dips','12 commandos']],
+         ['Oefening 2',['20 mountain climbers','20 ab bikes','20 sit-ups met \'n draai','20 straight leg sit-ups']]]},
+ {n:'Vrydag',title:'Liggaam-sirkel',how:'Sit 2 keëls 20 m uitmekaar. Doen alles 4 keer. Rus 5 min tussen elke stel.',sets:4,
+  parts:[['Sirkel',[RUN,'15 push ups',RUN,'15 squats',RUN,'Plank vir 40 sekondes',RUN,'15 mountain climbers',RUN,'15 crunches',RUN]]]},
+ {n:'Saterdag',title:'Train insane 🔥',how:'Doen alles een na die ander. Hidreer waar dit staan.',sets:1,
+  parts:[['Deel 1',['10 squats','10 squats met \'n aangee','10 squat jumps (spring links, voor, regs = 1)','Hardloop 20 m',DRINK]],
+         ['Deel 2',['10 jack knives','10 close touches','10 commandos','10 ab bikes',DRINK]],
+         ['Deel 3',['10 walking lunges met \'n draai','10 jumping lunges','10 reverse lunges','Hardloop 20 m',DRINK]],
+         ['Deel 4',['10 burpees','10 mountain climbers','30 sekondes plank','10 raised leg sit-ups met \'n draai']]]},
+ {n:'Sondag',rest:true}
+];
+const DAILY=[
+ ['🪢 Springtou: {50} met albei voete',50],
+ ['🪢 Springtou: {50} op een been (links en regs)',50],
+ ['👟 Vinnige voete oor \'n lyn, albei voete: 1 minuut',0],
+ ['👟 Vinnige voete: een voet, ander voet: 1 minuut',0],
+ ['👟 Vinnige voete: binne-binne-buite-buite: 1 minuut',0],
+ ['🏉 {20} harde aangees teen \'n muur, links en regs (5 m weg)',20],
+ ['🎾 {20} gooie teen \'n muur, ruil hande (2 m weg)',20],
+ ['🎾 {20} keer bons die bal en gee aan',20]
+];
+
+let kid=localStorage.getItem('oefKid')||'Nic';
+const todayIdx=(new Date().getDay()+6)%7; let day=todayIdx;
+const key=s=>'oef_'+kid+'_'+new Date().toISOString().slice(0,10)+'_'+s;
+
+function drawWho(){
+  const w=document.getElementById('who'); w.querySelectorAll('button').forEach(b=>b.remove());
+  KIDS.forEach(k=>{const b=document.createElement('button');b.textContent=k;b.className=k===kid?'on':'';
+    b.onclick=()=>{kid=k;localStorage.setItem('oefKid',k);drawWho();drawDay();drawDaily();};w.appendChild(b);});
+}
+function drawDays(){
+  const d=document.getElementById('days'); d.innerHTML='';
+  DAYS.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.n+(x.rest?' 😴':'');
+    b.className=(i===day?'on ':'')+(i===todayIdx?'today':'');b.onclick=()=>{day=i;drawDays();drawDay();};d.appendChild(b);});
+}
+function checkList(items,id){
+  const done=JSON.parse(localStorage.getItem(key(id))||'[]');
+  return `<ul class="chk">`+items.map((it,i)=>{const t=typeof it==='string'?it:it.t,k=typeof it==='string'?'':(it.k==='r'?'run':'drink');
+    return `<li class="${k} ${done.includes(i)?'done':''}" data-l="${id}" data-i="${i}"><span class="box">${done.includes(i)?'✓':''}</span>${t}</li>`;}).join('')+`</ul>`;
+}
+function wire(root){
+  root.querySelectorAll('li[data-l]').forEach(li=>li.onclick=()=>{
+    const id=li.dataset.l,i=+li.dataset.i,k=key(id);let d=JSON.parse(localStorage.getItem(k)||'[]');
+    d=d.includes(i)?d.filter(x=>x!==i):d.concat(i);localStorage.setItem(k,JSON.stringify(d));
+    li.classList.toggle('done');li.querySelector('.box').textContent=li.classList.contains('done')?'✓':'';progress();});
+}
+function drawDay(){
+  const D=DAYS[day],box=document.getElementById('dayBox');
+  if(D.rest){box.innerHTML=`<div class="card rest"><div class="big">😴</div><h2>${D.n}: Rusdag</h2><p>Geen program vandag nie. Doen net die <b>elke dag ekstra</b> hieronder.</p></div>`;return;}
+  const setsDone=+(localStorage.getItem(key('sets'+day))||0);
+  let h=`<div class="card"><h2>${D.n}: ${D.title}</h2><div class="how">${D.how}</div>`;
+  if(D.sets>1) h+=`<p style="text-align:center">Stelle klaar (tik):</p><div class="sets" id="sets">${Array.from({length:D.sets},(_,i)=>`<span class="${i<setsDone?'done':''}" data-i="${i}">${i+1}</span>`).join('')}</div>`;
+  h+=`<div class="bar"><div id="prog"></div></div><p class="bl" id="progTxt"></p>`;
+  D.parts.forEach((p,j)=>{h+=`<h3>${p[0]}</h3>`+checkList(p[1],'d'+day+'p'+j);});
+  h+=`<p class="bl">Tik op 'n oefening as jy klaar is. Dit begin elke dag weer leeg.</p></div>`;
+  box.innerHTML=h; wire(box);
+  box.querySelectorAll('#sets span').forEach(s=>s.onclick=()=>{
+    const i=+s.dataset.i, cur=+(localStorage.getItem(key('sets'+day))||0), n=i<cur?i:i+1;
+    localStorage.setItem(key('sets'+day),n);
+    // nuwe stel: maak die lys weer leeg
+    D.parts.forEach((p,j)=>localStorage.removeItem(key('d'+day+'p'+j)));
+    drawDay(); if(n<D.sets) startT(D.parts.length>1?120:300);
+  });
+  progress();
+}
+function progress(){
+  const items=document.querySelectorAll('#dayBox li'),done=document.querySelectorAll('#dayBox li.done');
+  const p=document.getElementById('prog'); if(!p) return;
+  p.style.width=(items.length?done.length/items.length*100:0)+'%';
+  document.getElementById('progTxt').textContent=`${done.length} van ${items.length} klaar`+(done.length===items.length&&items.length?' 🎉':'');
+}
+// elke dag ekstra
+const sd=document.getElementById('startDate');
+sd.value=localStorage.getItem('oefStart')||new Date().toISOString().slice(0,10);
+sd.onchange=()=>{localStorage.setItem('oefStart',sd.value);drawDaily();};
+function drawDaily(){
+  const n=Math.max(1,Math.floor((new Date().setHours(0,0,0,0)-new Date(sd.value+'T00:00').getTime())/864e5)+1);
+  const add=Math.floor((n-1)/4)*10;
+  document.getElementById('dayNo').textContent=n; document.getElementById('extra').textContent='+'+add;
+  const items=DAILY.map(([t,base])=>t.replace(/\{(\d+)\}/,(_,v)=>(+v+add)));
+  const ul=document.getElementById('daily'); ul.outerHTML=checkList(items,'daily').replace('<ul class="chk">','<ul class="chk" id="daily">');
+  wire(document.getElementById('daily').parentElement);
+}
+// horlosie
+let tInt=null;
+function show(s){document.getElementById('tShow').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function startT(s){stopT();let left=s;show(left);tInt=setInterval(()=>{left--;show(left);if(left<=0){stopT();beep();document.getElementById('tShow').textContent='Klaar! 🏉';}},1000);}
+function stopT(){clearInterval(tInt);tInt=null;}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();setTimeout(()=>{o.stop();a.close();},600);}catch(e){}}
+
+drawWho(); drawDays(); drawDay(); drawDaily();
+
+// ---------- Databasis (Google Sheet) ----------
+// Plak hier die Web app URL van die Google Apps Script:
+const SHEET_URL='https://script.google.com/macros/s/AKfycbxO94v76pzF5g1gvVSGUQk_kTRgGrZld3k3z7uJ2LcV9cHFJu7rhSElg4zdWJ1Ki6TSKg/exec';
+function countDone(sel){const all=document.querySelectorAll(sel+' li'),d=document.querySelectorAll(sel+' li.done');return [d.length,all.length];}
+document.getElementById('saveBtn').onclick=async()=>{
+  const t=document.getElementById('saveTxt');
+  if(!SHEET_URL){t.textContent='⚠️ Die databasis is nog nie opgestel nie.';return;}
+  const D=DAYS[todayIdx],[k,tot]=countDone('#dayBox'),[ek,et]=countDone('#daily');
+  const row={datum:new Date().toISOString().slice(0,10),kind:kid,dag:D.n,program:D.rest?'Rusdag':D.title,
+    klaar:k,totaal:tot,stelle:+(localStorage.getItem(key('sets'+todayIdx))||0),ekstraKlaar:ek,ekstraTotaal:et};
+  if(day!==todayIdx){t.textContent='⚠️ Kies eers vandag se dag ('+D.n+').';return;}
+  t.textContent='Stoor...';
+  try{
+    await fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(row)});
+    t.textContent='✅ Gestoor vir '+kid+'!'; setTimeout(loadHist,1500);
+  }catch(e){t.textContent='❌ Kon nie stoor nie. Is die internet aan?';}
+};
+async function loadHist(){
+  const h=document.getElementById('hist');
+  if(!SHEET_URL){h.textContent='Nog nie opgestel nie.';return;}
+  try{
+    const rows=await (await fetch(SHEET_URL)).json();
+    const mine=rows.filter(r=>r.kind===kid);
+    h.innerHTML=mine.length?`<table style="width:100%;border-collapse:collapse">
+      <tr><th align="left">Datum</th><th align="left">Dag</th><th align="left">Oefeninge</th><th align="left">Stelle</th><th align="left">Ekstra</th></tr>`+
+      mine.map(r=>`<tr><td>${r.datum}</td><td>${r.dag}</td><td>${r.klaar}/${r.totaal}</td><td>${r.stelle}</td><td>${r.ekstraKlaar}/${r.ekstraTotaal}</td></tr>`).join('')+'</table>'
+      :'Nog niks gestoor vir '+kid+' nie.';
+  }catch(e){h.textContent='Kon nie die geskiedenis laai nie.';}
+}
+loadHist();
+document.getElementById('who').addEventListener('click',()=>setTimeout(loadHist,50));
+</script>
+</body>
+</html>
